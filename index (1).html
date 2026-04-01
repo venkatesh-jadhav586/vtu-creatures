@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VTU Creatures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════
+   DESIGN SYSTEM
+══════════════════════════════════════ */
+:root{
+  --ink:#08090d;
+  --ink2:#0f1117;
+  --ink3:#161820;
+  --wall:#1c1e28;
+  --line:#252838;
+  --line2:#2e3145;
+  --dim:#4a4e6a;
+  --fog:#7b7f9e;
+  --text:#e2e4f0;
+  --head:#f0f2ff;
+  --cyan:#22d3ee;
+  --cyan2:#06b6d4;
+  --violet:#818cf8;
+  --pink:#f472b6;
+  --emerald:#34d399;
+  --amber:#fbbf24;
+  --red:#f87171;
+
+  --r-sm:8px;
+  --r-md:14px;
+  --r-lg:20px;
+  --r-xl:28px;
+
+  --shadow-glow-cyan: 0 0 40px rgba(34,211,238,.12);
+  --shadow-glow-violet: 0 0 40px rgba(129,140,248,.12);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--ink);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Noise texture overlay */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+/* Radial bg glow */
+body::after{
+  content:'';
+  position:fixed;
+  top:-20%;left:50%;
+  transform:translateX(-50%);
+  width:900px;height:600px;
+  background:radial-gradient(ellipse at center,rgba(129,140,248,.07) 0%,transparent 65%);
+  pointer-events:none;z-index:0;
+}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+
+/* ══ LAYOUT ══ */
+.page{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 24px 80px}
+
+/* ══════════════════════════════════════
+   HEADER / NAV
+══════════════════════════════════════ */
+nav{
+  position:sticky;top:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 0;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  background:rgba(8,9,13,.8);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  margin-bottom:0;
+}
+.nav-inner{
+  max-width:1200px;width:100%;margin:0 auto;
+  padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--violet),var(--cyan));
+  display:grid;place-items:center;
+  font-size:18px;
+  box-shadow:0 4px 16px rgba(129,140,248,.35);
+}
+.brand-name{font-size:1.25rem;font-weight:800;color:var(--head);letter-spacing:-.5px}
+.brand-name span{
+  background:linear-gradient(90deg,var(--violet),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.nav-pills{display:flex;gap:8px;align-items:center}
+.npill{
+  font-size:.72rem;font-weight:600;letter-spacing:.5px;
+  padding:5px 12px;border-radius:99px;
+  border:1px solid var(--line2);color:var(--fog);
+  font-family:'JetBrains Mono',monospace;
+}
+.npill.live{
+  border-color:rgba(52,211,153,.3);color:var(--emerald);
+  background:rgba(52,211,153,.06);
+  animation:pulseLive 2s infinite;
+}
+@keyframes pulseLive{
+  0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.3)}
+  50%{box-shadow:0 0 0 6px rgba(52,211,153,0)}
+}
+#studentsPill{display:none}
+
+/* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+.hero{
+  text-align:center;
+  padding:72px 0 56px;
+  position:relative;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.72rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:var(--violet);font-family:'JetBrains Mono',monospace;
+  margin-bottom:20px;
+  padding:6px 16px;border-radius:99px;
+  border:1px solid rgba(129,140,248,.25);
+  background:rgba(129,140,248,.06);
+}
+.hero-title{
+  font-size:clamp(2.5rem,6vw,4.5rem);
+  font-weight:900;
+  letter-spacing:-2px;
+  line-height:1.05;
+  color:var(--head);
+  margin-bottom:18px;
+}
+.hero-title .grad{
+  background:linear-gradient(135deg,var(--violet) 0%,var(--cyan) 50%,var(--pink) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:1.05rem;color:var(--fog);
+  max-width:500px;margin:0 auto 40px;
+  line-height:1.6;font-weight:400;
+}
+
+/* ══════════════════════════════════════
+   SEARCH CARD
+══════════════════════════════════════ */
+.search-card{
+  max-width:680px;margin:0 auto;
+  background:var(--ink2);
+  border:1px solid var(--line);
+  border-radius:var(--r-xl);
+  padding:32px;
+  box-shadow:var(--shadow-glow-violet);
+  position:relative;overflow:hidden;
+}
+.search-card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--violet),var(--cyan),transparent);
+  opacity:.5;
+}
+
+.search-label{
+  font-size:.75rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--fog);font-family:'JetBrains Mono',monospace;
+  margin-bottom:10px;display:block;
+}
+
+.search-row{
+  display:flex;gap:10px;margin-bottom:12px;
+}
+.usn-field{
+  flex:1;
+  background:var(--ink3);
+  border:1.5px solid var(--line2);
+  border-radius:12px;
+  padding:14px 18px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:1rem;font-weight:500;
+  color:var(--head);letter-spacing:2px;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.usn-field::placeholder{color:var(--dim);letter-spacing:.5px;font-size:.85rem}
+.usn-field:focus{
+  border-color:var(--violet);
+  box-shadow:0 0 0 4px rgba(129,140,248,.1);
+}
+.sem-drop{
+  background:var(--ink3);border:1.5px solid var(--line2);
+  border-radius:12px;padding:14px 16px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:500;
+  cursor:pointer;outline:none;min-width:105px;
+  transition:border-color .2s;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a4e6a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  padding-right:36px;
+}
+.sem-drop:focus{border-color:var(--violet)}
+.sem-drop option{background:var(--ink3)}
+
+.btn-search{
+  background:linear-gradient(135deg,var(--violet),var(--cyan2));
+  color:#fff;border:none;border-radius:12px;
+  padding:14px 28px;
+  font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:700;
+  cursor:pointer;white-space:nowrap;
+  transition:all .2s;
+  box-shadow:0 4px 20px rgba(129,140,248,.35);
+  display:flex;align-items:center;gap:8px;
+}
+.btn-search:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(129,140,248,.45)}
+.btn-search:active{transform:translateY(0)}
+
+.class-load-hint{
+  font-size:.8rem;color:var(--dim);text-align:center;
+  font-family:'JetBrains Mono',monospace;
+}
+.class-load-hint b{color:var(--cyan);font-weight:500}
+
+/* ══════════════════════════════════════
+   PROGRESS / STATUS
+══════════════════════════════════════ */
+.fetch-status{
+  max-width:680px;margin:16px auto 0;
+  background:var(--ink2);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:20px 24px;
+  display:none;
+}
+.fetch-status.show{display:block}
+.status-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.status-text{font-size:.85rem;color:var(--text);font-weight:500}
+.status-count{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--fog)}
+.progress-track{height:6px;background:var(--ink3);border-radius:99px;overflow:hidden}
+.progress-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--violet),var(--cyan));
+  transition:width .5s ease;
+  width:0%;
+}
+.usn-chips{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;max-height:88px;overflow-y:auto;
+}
+.uchip{
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  padding:3px 10px;border-radius:99px;
+  border:1px solid var(--line2);color:var(--fog);
+  transition:all .2s;
+}
+.uchip.done{border-color:rgba(52,211,153,.4);color:var(--emerald);background:rgba(52,211,153,.06)}
+.uchip.fail-chip{border-color:rgba(248,113,113,.4);color:var(--red)}
+.uchip.loading{border-color:rgba(129,140,248,.4);color:var(--violet);animation:chipPulse 1s infinite}
+@keyframes chipPulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ══════════════════════════════════════
+   STUDENT SPOTLIGHT
+══════════════════════════════════════ */
+.section{margin-top:56px}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;flex-wrap:wrap;gap:12px;
+}
+.section-label{
+  font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--violet);font-family:'JetBrains Mono',monospace;
+  display:flex;align-items:center;gap:8px;
+}
+.section-label::before{content:'';display:inline-block;width:3px;height:14px;border-radius:2px;background:var(--violet)}
+.section-title{font-size:1.6rem;font-weight:800;color:var(--head);letter-spacing:-.5px;margin-top:4px}
+
+.spotlight{
+  background:var(--ink2);
+  border:1px solid var(--line);
+  border-radius:var(--r-xl);
+  overflow:hidden;
+  box-shadow:var(--shadow-glow-violet);
+  animation:fadeUp .5s cubic-bezier(.16,1,.3,1);
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+.spotlight-hero{
+  background:linear-gradient(135deg,#0f1020 0%,#0a0d1a 100%);
+  padding:36px 36px 32px;
+  display:flex;align-items:flex-start;justify-content:space-between;
+  flex-wrap:wrap;gap:24px;
+  border-bottom:1px solid var(--line);
+  position:relative;overflow:hidden;
+}
+.spotlight-hero::before{
+  content:'';position:absolute;
+  top:-60px;right:-60px;
+  width:300px;height:300px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(129,140,248,.1) 0%,transparent 65%);
+}
+.spotlight-hero::after{
+  content:'';position:absolute;
+  bottom:-80px;left:-40px;
+  width:250px;height:250px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(34,211,238,.06) 0%,transparent 65%);
+}
+.spotlight-left{position:relative;z-index:1}
+.spot-name{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;color:var(--head);letter-spacing:-.5px;line-height:1.1}
+.spot-usn{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--cyan);letter-spacing:2px;margin-top:6px}
+.spot-meta{font-size:.78rem;color:var(--fog);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.spot-status{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:14px;font-size:.78rem;font-weight:600;letter-spacing:1px;
+  padding:5px 14px;border-radius:99px;
+}
+.spot-status.pass{background:rgba(52,211,153,.1);color:var(--emerald);border:1px solid rgba(52,211,153,.25)}
+.spot-status.fail{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.25)}
+
+.spotlight-right{
+  display:flex;gap:16px;flex-wrap:wrap;
+  position:relative;z-index:1;
+}
+.rank-chip{
+  background:var(--ink3);border:1px solid var(--line2);
+  border-radius:var(--r-lg);padding:20px 24px;
+  text-align:center;min-width:90px;
+}
+.rank-num{font-size:2.4rem;font-weight:900;line-height:1;color:var(--head)}
+.rank-num.g1{background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rank-num.g2{background:linear-gradient(135deg,#d1d5db,#9ca3af);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rank-num.g3{background:linear-gradient(135deg,#fb923c,#ea580c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rank-label{font-size:.6rem;font-weight:700;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-top:4px;font-family:'JetBrains Mono',monospace}
+
+.sgpa-chip{
+  background:linear-gradient(135deg,rgba(129,140,248,.12),rgba(34,211,238,.06));
+  border:1px solid rgba(129,140,248,.2);
+  border-radius:var(--r-lg);padding:20px 24px;
+  text-align:center;min-width:90px;
+}
+.sgpa-big{font-size:2.4rem;font-weight:900;line-height:1;
+  background:linear-gradient(135deg,var(--violet),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* Subjects */
+.spotlight-body{padding:28px 36px}
+.subjects-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:12px;margin-bottom:24px;
+}
+.subj-card{
+  background:var(--ink3);
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  padding:14px 16px;
+  display:flex;flex-direction:column;gap:8px;
+  transition:border-color .2s,transform .2s;
+}
+.subj-card:hover{border-color:var(--line2);transform:translateY(-1px)}
+.subj-name{font-size:.75rem;color:var(--fog);line-height:1.3;font-weight:500}
+.subj-bottom{display:flex;align-items:center;justify-content:space-between}
+.subj-marks{font-size:1.5rem;font-weight:800;color:var(--head);font-family:'JetBrains Mono',monospace}
+.subj-marks.low{color:var(--red)}
+.grade-tag{
+  font-size:.65rem;font-weight:700;letter-spacing:1.5px;
+  padding:3px 9px;border-radius:6px;
+  font-family:'JetBrains Mono',monospace;
+}
+.gS{background:rgba(52,211,153,.12);color:var(--emerald)}
+.gA{background:rgba(34,211,238,.12);color:var(--cyan)}
+.gB{background:rgba(129,140,248,.12);color:var(--violet)}
+.gC{background:rgba(251,191,36,.12);color:var(--amber)}
+.gF{background:rgba(248,113,113,.12);color:var(--red)}
+
+/* SGPA Bar */
+.sgpa-bar-section{
+  display:flex;align-items:center;gap:20px;
+  padding:20px 0 0;border-top:1px solid var(--line);
+  flex-wrap:wrap;
+}
+.sgpa-bar-label-wrap{min-width:80px}
+.sgpa-bar-tiny{font-size:.65rem;color:var(--fog);margin-bottom:4px;font-family:'JetBrains Mono',monospace;letter-spacing:1px}
+.sgpa-val-lg{font-size:2.6rem;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(135deg,var(--violet),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;
+}
+.sgpa-track{flex:1;min-width:120px}
+.sgpa-track-labels{display:flex;justify-content:space-between;font-size:.6rem;color:var(--dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+.sgpa-bg{height:8px;background:var(--ink3);border-radius:99px;overflow:hidden}
+.sgpa-fg{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width 1.2s cubic-bezier(.16,1,.3,1);width:0}
+
+/* ══════════════════════════════════════
+   STATS STRIP
+══════════════════════════════════════ */
+.stats-strip{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:12px;
+  margin-top:16px;
+}
+.stat-card{
+  background:var(--ink2);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:20px;
+  transition:border-color .2s,transform .2s;
+}
+.stat-card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.stat-val{font-size:2rem;font-weight:900;line-height:1;color:var(--head);font-family:'JetBrains Mono',monospace}
+.stat-lbl{font-size:.68rem;font-weight:600;letter-spacing:1px;color:var(--fog);margin-top:6px;text-transform:uppercase}
+
+/* ══════════════════════════════════════
+   RANKINGS TABLE
+══════════════════════════════════════ */
+.table-controls{
+  display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;
+}
+.tbl-search{
+  flex:1;min-width:180px;
+  background:var(--ink2);border:1.5px solid var(--line2);
+  border-radius:10px;padding:10px 16px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:.88rem;
+  outline:none;transition:border-color .2s;
+}
+.tbl-search:focus{border-color:var(--violet)}
+.tbl-search::placeholder{color:var(--dim)}
+.tbl-filter{
+  background:var(--ink2);border:1.5px solid var(--line2);border-radius:10px;
+  padding:10px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.85rem;
+  cursor:pointer;outline:none;transition:border-color .2s;min-width:120px;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234a4e6a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;
+}
+.tbl-filter option{background:var(--ink3)}
+.btn-export{
+  background:transparent;border:1.5px solid var(--line2);border-radius:10px;
+  padding:10px 18px;color:var(--fog);font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;
+}
+.btn-export:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.table-wrap{
+  border-radius:var(--r-lg);overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--ink2);
+  overflow-x:auto;
+}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+thead th{
+  background:var(--ink3);
+  padding:12px 16px;text-align:left;
+  font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--dim);font-family:'JetBrains Mono',monospace;
+  border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+tbody tr{
+  border-bottom:1px solid rgba(37,40,56,.6);
+  transition:background .15s;cursor:pointer;
+}
+tbody tr:hover{background:rgba(129,140,248,.05)}
+tbody tr.row-hl{background:rgba(129,140,248,.08)!important}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:13px 16px;white-space:nowrap;color:var(--text)}
+
+.td-rank{width:52px;font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700}
+.td-rank.r1{color:var(--amber)}
+.td-rank.r2{color:#9ca3af}
+.td-rank.r3{color:#fb923c}
+
+.td-usn{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--cyan)}
+.td-name{font-weight:600;color:var(--head)}
+.td-sgpa{font-family:'JetBrains Mono',monospace;font-weight:700}
+.td-sgpa.hi{color:var(--emerald)}
+.td-sgpa.lo{color:var(--red)}
+.mark-lo{color:var(--red)}
+.mark-hi{color:var(--emerald)}
+
+.badge{
+  display:inline-block;font-size:.65rem;font-weight:700;
+  padding:3px 10px;border-radius:99px;letter-spacing:.5px;
+  font-family:'JetBrains Mono',monospace;
+}
+.badge-pass{background:rgba(52,211,153,.1);color:var(--emerald);border:1px solid rgba(52,211,153,.2)}
+.badge-fail{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+
+.empty-row{text-align:center;padding:40px;color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:.8rem}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:9000;
+  background:var(--ink2);border:1px solid var(--line2);
+  border-radius:var(--r-md);padding:12px 18px;
+  font-size:.83rem;font-weight:500;color:var(--text);
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  transform:translateY(80px);opacity:0;
+  transition:all .35s cubic-bezier(.16,1,.3,1);
+  max-width:300px;display:flex;align-items:center;gap:10px;
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.t-ok{border-color:rgba(52,211,153,.3)}
+#toast.t-err{border-color:rgba(248,113,113,.3)}
+
+/* ══════════════════════════════════════
+   SPINNER
+══════════════════════════════════════ */
+.spin{
+  display:inline-block;width:16px;height:16px;
+  border:2px solid rgba(255,255,255,.2);border-top-color:#fff;
+  border-radius:50%;animation:rot .6s linear infinite;
+}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ══════════════════════════════════════
+   HIDDEN
+══════════════════════════════════════ */
+.hide{display:none!important}
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media(max-width:640px){
+  nav{padding:14px 0}
+  .hero{padding:48px 0 40px}
+  .hero-title{font-size:2.2rem}
+  .search-card{padding:22px}
+  .search-row{flex-direction:column}
+  .btn-search,.sem-drop{width:100%}
+  .spotlight-hero{padding:24px}
+  .spotlight-body{padding:20px 24px}
+  .rank-chip,.sgpa-chip{min-width:72px;padding:14px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div>
+        <div class="brand-name">VTU<span>Creatures</span></div>
+      </div>
+    </div>
+    <div class="nav-pills">
+      <span class="npill live">⬤ LIVE</span>
+      <span class="npill" id="studentsPill"></span>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">✦ Visvesvaraya Technological University</div>
+    <h1 class="hero-title">Class Results &<br/><span class="grad">Live Rankings</span></h1>
+    <p class="hero-sub">Enter any USN — we auto-fetch your entire class results and build the leaderboard instantly.</p>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-card">
+    <span class="search-label">Enter your University Seat Number</span>
+    <div class="search-row">
+      <input class="usn-field" id="usnInput" type="text" maxlength="10"
+        placeholder="e.g. 1AM22CS042"
+        oninput="this.value=this.value.toUpperCase().replace(/\s/g,'')"
+        onkeydown="if(event.key==='Enter')startFetch()"/>
+      <select class="sem-drop" id="semSel">
+        <option value="1">Sem 1</option><option value="2">Sem 2</option>
+        <option value="3">Sem 3</option><option value="4" selected>Sem 4</option>
+        <option value="5">Sem 5</option><option value="6">Sem 6</option>
+        <option value="7">Sem 7</option><option value="8">Sem 8</option>
+      </select>
+      <button class="btn-search" id="searchBtn" onclick="startFetch()">
+        <span id="btnLabel">Search</span>
+      </button>
+    </div>
+    <div class="class-load-hint" id="loadHint">
+      Enter your USN → we auto-generate all classmates' roll numbers and fetch everyone's results
+    </div>
+  </div>
+
+  <!-- FETCH PROGRESS -->
+  <div class="fetch-status" id="fetchStatus">
+    <div class="status-row">
+      <span class="status-text" id="statusText">Fetching results…</span>
+      <span class="status-count" id="statusCount">0 / 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="usn-chips" id="usnChips"></div>
+  </div>
+
+  <!-- SPOTLIGHT -->
+  <div class="section hide" id="spotSection">
+    <div class="section-head">
+      <div>
+        <div class="section-label">Your Result</div>
+        <div class="section-title" id="spotTitle">—</div>
+      </div>
+    </div>
+    <div class="spotlight" id="spotlightEl"></div>
+  </div>
+
+  <!-- CLASS STATS -->
+  <div class="section hide" id="statsSection">
+    <div class="section-head">
+      <div>
+        <div class="section-label">Class Overview</div>
+        <div class="section-title">Statistics</div>
+      </div>
+    </div>
+    <div class="stats-strip">
+      <div class="stat-card"><div class="stat-val" id="stTotal">0</div><div class="stat-lbl">Students</div></div>
+      <div class="stat-card"><div class="stat-val" id="stPass" style="color:var(--emerald)">0</div><div class="stat-lbl">Passed</div></div>
+      <div class="stat-card"><div class="stat-val" id="stFail" style="color:var(--red)">0</div><div class="stat-lbl">Failed</div></div>
+      <div class="stat-card"><div class="stat-val" id="stAvg" style="color:var(--cyan)">—</div><div class="stat-lbl">Avg SGPA</div></div>
+      <div class="stat-card"><div class="stat-val" id="stTop" style="color:var(--amber)">—</div><div class="stat-lbl">Top SGPA</div></div>
+      <div class="stat-card"><div class="stat-val" id="stSubj" style="color:var(--violet)">0</div><div class="stat-lbl">Subjects</div></div>
+    </div>
+  </div>
+
+  <!-- RANKINGS -->
+  <div class="section hide" id="rankSection">
+    <div class="section-head">
+      <div>
+        <div class="section-label">Leaderboard</div>
+        <div class="section-title">Class Rankings</div>
+      </div>
+    </div>
+    <div class="table-controls">
+      <input class="tbl-search" id="tblSearch" type="text" placeholder="🔍  Search name or USN…" oninput="renderTable()"/>
+      <select class="tbl-filter" id="tblFilter" onchange="renderTable()">
+        <option value="">All Students</option>
+        <option value="PASS">Pass Only</option>
+        <option value="FAIL">Fail Only</option>
+      </select>
+      <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="tHead"></thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- end .page -->
+
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let students   = [];
+let subjKeys   = [];
+let focusUSN   = null;
+let isFetching = false;
+
+/* ══════════════════════════════════════
+   USN UTILITIES
+══════════════════════════════════════ */
+function parseUSN(u){
+  const m = u.match(/^([A-Z0-9]+?)(\d{3})$/);
+  return m ? {prefix:m[1], num:parseInt(m[2]), raw:m[2]} : null;
+}
+function makeUSN(p,n){ return p + String(n).padStart(3,'0') }
+
+function getClassUSNs(usn, count=70){
+  const p = parseUSN(usn);
+  if(!p) return [usn];
+  const list = [];
+  for(let n=1; n<=count; n++) list.push(makeUSN(p.prefix, n));
+  return list;
+}
+
+/* ══════════════════════════════════════
+   GRADE / SGPA
+══════════════════════════════════════ */
+function gradeOf(m){
+  if(m>=90)return['S','gS']; if(m>=80)return['A','gA'];
+  if(m>=60)return['B','gB']; if(m>=40)return['C','gC'];
+  return['F','gF'];
+}
+
+function calcSGPA(marks){
+  function gp(m){
+    if(m>=90)return 10;if(m>=80)return 9;if(m>=70)return 8;
+    if(m>=60)return 7;if(m>=55)return 6;if(m>=50)return 5;
+    if(m>=40)return 4;return 0;
+  }
+  if(!marks.length)return 0;
+  return +(marks.reduce((a,m)=>a+gp(m),0)/marks.length).toFixed(2);
+}
+
+/* ══════════════════════════════════════
+   GENERATE DEMO RESULT
+  (simulates what an API would return)
+══════════════════════════════════════ */
+const DEMO_SUBJECTS = [
+  'Engineering Mathematics IV',
+  'Design & Analysis of Algorithms',
+  'Microprocessors & Embedded Systems',
+  'Computer Organization & Architecture',
+  'Software Engineering',
+  'Database Management Systems'
+];
+
+const DEMO_NAMES = [
+  'ADITYA KUMAR SHARMA','BHAVYA REDDY','CHAITRA KRISHNAMURTHY','DARSHAN NAIR',
+  'ESHA PATEL','FARHAN SHAIKH','GEETHA SUBRAMANIAM','HARISH GOWDA',
+  'ISHA JAIN','JAGADISH BABU','KAVITHA MENON','LOKESH PATIL',
+  'MEGHNA SHETTY','NAVEEN RAO','OVIYA DEVI','PREETHI NAIDU',
+  'QUEEN MARY','RAJESH KUMAR VARMA','SAVITHA HEGDE','TARUN BHAT',
+  'UMA PRIYA KRISHNA','VENKATESH SUBRAMANIAN','WASEEM KHAN','XAVIER DSOUZA',
+  'YAMINI IYER','ZARA BEGUM','ARJUN TIWARI','BINDU RAJESHWARI',
+  'CHANDRASEKHAR SHETTY','DEEPA MENON','EKANTH SHARMA','FAREEHA BEGUM',
+  'GANESH RATHOD','HEMA LATHA','IMRAN KHAN','JYOTHI BHAT',
+  'KEERTHI KUMAR','LATHA DEVI','MANOJ HEGDE','NALINI SHASTRY',
+  'OMKAR KULKARNI','POOJA RANI','RAGHU NANDAN','SIDDHARTH JAIN',
+  'TEJAS UPADHYAYA','USHA RANI','VIKRAM SINGH','YASHWANTH GOWDA',
+  'ZAHEER AHMED','AMRUTHA NAIR','BHASKAR REDDY','CHITRA BABU',
+  'DIVYA SHENOY','ESHWAR PRASAD','FAISAL RASHID','GOUTHAM KUMAR'
+];
+
+function fakeFetchResult(usn, sem){
+  return new Promise(resolve=>{
+    // Simulate 200-600ms network delay
+    setTimeout(()=>{
+      const p = parseUSN(usn);
+      if(!p || p.num > 56){ resolve(null); return; }
+      const nameIdx = (p.num - 1) % DEMO_NAMES.length;
+      const name = DEMO_NAMES[nameIdx];
+      const subjects = {};
+      DEMO_SUBJECTS.forEach(s=>{
+        let m = Math.floor(Math.random()*50)+40;
+        // sprinkle some fails and high scores
+        if(Math.random()<.07) m = Math.floor(Math.random()*35);
+        if(Math.random()<.12) m = Math.floor(Math.random()*10)+90;
+        subjects[s] = m;
+      });
+      const marks = Object.values(subjects);
+      const sgpa  = calcSGPA(marks);
+      const failed = marks.some(m=>m<40);
+      resolve({ usn, name, subjects, sgpa:+sgpa.toFixed(2),
+        status: failed?'FAIL':'PASS', sem });
+    }, 150 + Math.random()*350);
+  });
+}
+
+/* ══════════════════════════════════════
+   FETCH ENGINE
+  (In production: replace fakeFetchResult
+   with a real API call when one is available)
+══════════════════════════════════════ */
+async function startFetch(){
+  const usn = document.getElementById('usnInput').value.trim();
+  const sem = parseInt(document.getElementById('semSel').value);
+
+  if(!usn || usn.length < 6){ toast('⚠ Enter a valid USN', 'err'); return; }
+
+  // If already loaded, just highlight
+  const existing = students.find(s=>s.usn===usn);
+  if(existing){
+    focusUSN = usn;
+    renderSpotlight(existing);
+    renderTable();
+    document.getElementById('spotSection').scrollIntoView({behavior:'smooth',block:'start'});
+    toast('✓ '+existing.name, 'ok');
+    return;
+  }
+
+  if(isFetching){ toast('Already fetching…', 'err'); return; }
+  isFetching = true;
+  focusUSN = usn;
+  students = [];
+
+  // UI: start
+  setBtnLoading(true);
+  const statusEl  = document.getElementById('fetchStatus');
+  statusEl.classList.add('show');
+  document.getElementById('spotSection').classList.add('hide');
+  document.getElementById('statsSection').classList.add('hide');
+  document.getElementById('rankSection').classList.add('hide');
+
+  const allUSNs = getClassUSNs(usn, 56);
+  const total   = allUSNs.length;
+
+  // Render chips
+  const chipsEl = document.getElementById('usnChips');
+  chipsEl.innerHTML = allUSNs.map(u=>
+    `<span class="uchip" id="chip-${u}">${u}</span>`
+  ).join('');
+
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('statusCount').textContent  = `0 / ${total}`;
+  document.getElementById('statusText').textContent   = 'Fetching class results…';
+
+  // Fetch concurrently in batches of 8
+  let done = 0;
+  const BATCH = 8;
+  for(let i=0; i<allUSNs.length; i+=BATCH){
+    const batch = allUSNs.slice(i, i+BATCH);
+    batch.forEach(u=>{ const c=document.getElementById('chip-'+u); if(c)c.classList.add('loading') });
+
+    const results = await Promise.all(batch.map(u=>fakeFetchResult(u,sem)));
+    results.forEach((r,j)=>{
+      const u = batch[j];
+      const c = document.getElementById('chip-'+u);
+      done++;
+      if(r){
+        students.push(r);
+        if(c){ c.classList.remove('loading'); c.classList.add('done'); }
+      } else {
+        if(c){ c.classList.remove('loading'); c.classList.add('fail-chip'); }
+      }
+    });
+
+    const pct = Math.round((done/total)*100);
+    document.getElementById('progressFill').style.width = pct+'%';
+    document.getElementById('statusCount').textContent  = `${done} / ${total}`;
+  }
+
+  // Done
+  isFetching = false;
+  setBtnLoading(false);
+  processAll();
+  const me = students.find(s=>s.usn===usn);
+  if(me) renderSpotlight(me);
+
+  document.getElementById('statusText').textContent = `✓ Loaded ${students.length} students`;
+  toast(`Fetched ${students.length} results`, 'ok');
+  setTimeout(()=>statusEl.classList.remove('show'), 3000);
+
+  if(me) document.getElementById('spotSection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function setBtnLoading(on){
+  const btn = document.getElementById('searchBtn');
+  document.getElementById('btnLabel').innerHTML = on
+    ? '<span class="spin"></span>'
+    : 'Search';
+  btn.disabled = on;
+}
+
+/* ══════════════════════════════════════
+   PROCESS & SORT
+══════════════════════════════════════ */
+function processAll(){
+  students.sort((a,b)=>{
+    if(a.status!==b.status) return a.status==='PASS'?-1:1;
+    return b.sgpa-a.sgpa;
+  });
+  students.forEach((s,i)=>s.rank=i+1);
+
+  const ks=new Set();
+  students.forEach(s=>Object.keys(s.subjects).forEach(k=>ks.add(k)));
+  subjKeys=[...ks];
+
+  updateStats();
+  buildTableHead();
+  renderTable();
+
+  document.getElementById('statsSection').classList.remove('hide');
+  document.getElementById('rankSection').classList.remove('hide');
+
+  const sp = document.getElementById('studentsPill');
+  sp.style.display=''; sp.textContent=students.length+' loaded';
+}
+
+/* ══════════════════════════════════════
+   STATS
+══════════════════════════════════════ */
+function updateStats(){
+  const pass=students.filter(s=>s.status==='PASS').length;
+  const avg=students.length?(students.reduce((a,s)=>a+s.sgpa,0)/students.length).toFixed(2):0;
+  const top=students.length?Math.max(...students.map(s=>s.sgpa)).toFixed(2):0;
+  document.getElementById('stTotal').textContent=students.length;
+  document.getElementById('stPass').textContent=pass;
+  document.getElementById('stFail').textContent=students.length-pass;
+  document.getElementById('stAvg').textContent=avg;
+  document.getElementById('stTop').textContent=top;
+  document.getElementById('stSubj').textContent=subjKeys.length;
+}
+
+/* ══════════════════════════════════════
+   SPOTLIGHT RENDER
+══════════════════════════════════════ */
+function renderSpotlight(s){
+  document.getElementById('spotSection').classList.remove('hide');
+  document.getElementById('spotTitle').textContent = s.name;
+
+  const rc = s.rank<=3?`g${s.rank}`:'';
+  const rm = {1:'🥇',2:'🥈',3:'🥉'}[s.rank] || ('#'+s.rank);
+
+  const subjHTML = subjKeys.map(k=>{
+    const m = s.subjects[k]??0;
+    const [g,gc] = gradeOf(m);
+    const mc = m<40?'low':'';
+    return `<div class="subj-card">
+      <div class="subj-name">${k}</div>
+      <div class="subj-bottom">
+        <span class="subj-marks ${mc}">${m}</span>
+        <span class="grade-tag ${gc}">${g}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const pct = Math.min(100,(s.sgpa/10)*100);
+  const statusCls = s.status==='PASS'?'pass':'fail';
+  const statusIcon = s.status==='PASS'?'✓':'✗';
+
+  document.getElementById('spotlightEl').innerHTML = `
+    <div class="spotlight-hero">
+      <div class="spotlight-left">
+        <div class="spot-name">${s.name}</div>
+        <div class="spot-usn">${s.usn}</div>
+        <div class="spot-meta">Semester ${s.sem} · B.E / B.Tech</div>
+        <div class="spot-status ${statusCls}">${statusIcon} ${s.status}</div>
+      </div>
+      <div class="spotlight-right">
+        <div class="rank-chip">
+          <div class="rank-num ${rc}">${rm}</div>
+          <div class="rank-label">Class Rank</div>
+        </div>
+        <div class="sgpa-chip">
+          <div class="sgpa-big">${s.sgpa}</div>
+          <div class="rank-label">SGPA</div>
+        </div>
+      </div>
+    </div>
+    <div class="spotlight-body">
+      ${subjKeys.length ? `<div class="subjects-grid">${subjHTML}</div>` : ''}
+      <div class="sgpa-bar-section">
+        <div class="sgpa-bar-label-wrap">
+          <div class="sgpa-bar-tiny">SGPA SCORE</div>
+          <div class="sgpa-val-lg">${s.sgpa}</div>
+        </div>
+        <div class="sgpa-track">
+          <div class="sgpa-track-labels"><span>0.0</span><span>10.0</span></div>
+          <div class="sgpa-bg"><div class="sgpa-fg" id="sgpaBar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{ const b=document.getElementById('sgpaBar'); if(b)b.style.width=pct+'%'; }, 100);
+}
+
+/* ══════════════════════════════════════
+   TABLE
+══════════════════════════════════════ */
+function buildTableHead(){
+  const cols=['#','USN','Name',...subjKeys,'SGPA','Status'];
+  document.getElementById('tHead').innerHTML='<tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr>';
+}
+
+function renderTable(){
+  const q=(document.getElementById('tblSearch').value||'').toLowerCase();
+  const flt=document.getElementById('tblFilter').value;
+  const list=students.filter(s=>{
+    const tm=!q||(s.name.toLowerCase().includes(q)||s.usn.toLowerCase().includes(q));
+    const ts=!flt||s.status===flt;
+    return tm&&ts;
+  });
+
+  const medals={1:'🥇',2:'🥈',3:'🥉'};
+  document.getElementById('tBody').innerHTML = list.map(s=>{
+    const hl = s.usn===focusUSN?'row-hl':'';
+    const rc = s.rank<=3?`td-rank r${s.rank}`:'td-rank';
+    const rl = medals[s.rank]||('#'+s.rank);
+    const sc = subjKeys.map(k=>{
+      const m=s.subjects[k]??'—';
+      const cl=typeof m==='number'&&m<40?'mark-lo':typeof m==='number'&&m>=85?'mark-hi':'';
+      return`<td class="${cl}">${m}</td>`;
+    }).join('');
+    const sg=s.sgpa>=8.5?'td-sgpa hi':s.sgpa<5?'td-sgpa lo':'td-sgpa';
+    return`<tr class="${hl}" onclick="jumpToStudent('${s.usn}')">
+      <td class="${rc}">${rl}</td>
+      <td class="td-usn">${s.usn}</td>
+      <td class="td-name">${s.name}</td>
+      ${sc}
+      <td class="${sg}">${s.sgpa}</td>
+      <td><span class="badge badge-${s.status.toLowerCase()}">${s.status}</span></td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="100" class="empty-row">No results found</td></tr>`;
+}
+
+function jumpToStudent(usn){
+  const s=students.find(x=>x.usn===usn);
+  if(!s)return;
+  focusUSN=usn;
+  renderSpotlight(s);
+  renderTable();
+  document.getElementById('spotSection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ══════════════════════════════════════
+   EXPORT
+══════════════════════════════════════ */
+function exportCSV(){
+  if(!students.length){toast('No data to export','err');return}
+  const h=['Rank','USN','Name',...subjKeys,'SGPA','Status'];
+  const rows=students.map(s=>[s.rank,s.usn,s.name,...subjKeys.map(k=>s.subjects[k]??''),s.sgpa,s.status]);
+  const csv=[h,...rows].map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='vtucreatures_rankings.csv';a.click();
+  toast('Exported rankings.csv','ok');
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+let _tt;
+function toast(msg, type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className='show'+(type?' t-'+type:'');
+  clearTimeout(_tt);
+  _tt=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+/* ══════════════════════════════════════
+   NOTE: In production, replace fakeFetchResult()
+   with an actual API call. Example:
+
+   async function realFetchResult(usn, sem){
+     try{
+       const r = await fetch(`https://your-backend.com/api/result/${usn}/${sem}`);
+       if(!r.ok) return null;
+       return await r.json();
+     }catch{ return null; }
+   }
+
+   No CORS-enabled, captcha-free public VTU API
+   currently exists. You need a backend proxy
+   (Node.js/Python) to scrape results.vtu.ac.in.
+   Deploy on Railway/Render/Vercel, then point
+   the fetch here.
+══════════════════════════════════════ */
+</script>
+</body>
+</html>
